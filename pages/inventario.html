@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Inventario - Farmacia</title>
+
+  <link rel="manifest" href="../manifest.json" />
+  <meta name="theme-color" content="#0f8a76" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Farmacia" />
+  <link rel="apple-touch-icon" href="../icons/icon-192.png" />
+
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="app-header__izquierda">
+        <img src="../icons/logo.png" alt="Farmacia" class="logo-imagen--header" />
+        <h1 class="app-header__titulo">Farmacia</h1>
+      </div>
+
+      <nav class="app-nav">
+        <a href="inicio.html">🏠 Inicio</a>
+        <a href="venta.html">🛒 Vender</a>
+        <a href="caja.html">💵 Caja</a>
+        <a href="inventario.html" class="activo">📦 Inventario</a>
+        <a href="reportes.html" id="nav-reportes">📊 Reportes</a>
+        <a href="respaldo.html" id="nav-respaldo">☁️ Respaldo</a>
+        <a href="usuarios.html" id="nav-usuarios">⚙️ Usuarios</a>
+      </nav>
+
+      <div class="app-header__derecha">
+        <span class="app-header__usuario" id="nombre-usuario-activo"></span>
+        <button class="boton-salir" id="boton-salir">Salir</button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <div class="app-main__header">
+        <h2>Inventario de medicamentos</h2>
+        <button class="boton boton-primario boton-ancho-auto" id="boton-nuevo-producto">
+          + Nuevo producto
+        </button>
+      </div>
+
+      <div class="tarjetas-resumen inv-resumen" id="inv-resumen">
+        <div class="tarjeta-resumen">
+          <span class="tarjeta-resumen__etiqueta">Productos</span>
+          <span class="tarjeta-resumen__total" id="inv-total">0</span>
+        </div>
+        <div class="tarjeta-resumen">
+          <span class="tarjeta-resumen__etiqueta">Por agotarse</span>
+          <span class="tarjeta-resumen__total" id="inv-bajos">0</span>
+        </div>
+        <div class="tarjeta-resumen">
+          <span class="tarjeta-resumen__etiqueta">Por vencer o vencidos</span>
+          <span class="tarjeta-resumen__total" id="inv-vencen">0</span>
+        </div>
+        <div class="tarjeta-resumen oculto" id="inv-valor-wrap">
+          <span class="tarjeta-resumen__etiqueta">Valor a costo</span>
+          <span class="tarjeta-resumen__total" id="inv-valor">Q 0.00</span>
+        </div>
+      </div>
+
+      <input
+        type="search"
+        id="buscador-productos"
+        class="buscador-productos"
+        placeholder="Buscar medicamento por nombre..."
+      />
+
+      <div class="venta-categorias" id="inv-filtros">
+        <button type="button" class="chip-categoria activo" data-filtro="todos">Todos</button>
+        <button type="button" class="chip-categoria" data-filtro="bajos">⚠️ Por agotarse</button>
+        <button type="button" class="chip-categoria" data-filtro="vencen">⏳ Por vencer</button>
+        <button type="button" class="chip-categoria" data-filtro="agotados">🚫 Agotados</button>
+      </div>
+
+      <div id="lista-productos" class="lista-tarjetas"></div>
+
+      <div id="estado-vacio" class="estado-vacio oculto">
+        <span class="icono">💊</span>
+        <p id="estado-vacio-texto">Todavía no has agregado productos.<br />Toca "Nuevo producto" para empezar.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal crear/editar producto -->
+  <div class="fondo-modal oculto" id="fondo-modal">
+    <div class="tarjeta-modal tarjeta-modal--ancha">
+      <button type="button" class="boton-cerrar-modal-x" id="boton-cerrar-modal-x">✕</button>
+      <h3 id="titulo-modal">Nuevo producto</h3>
+
+      <form id="form-producto">
+        <input type="hidden" id="producto-id" />
+        <div class="mensaje-error" id="error-producto"></div>
+
+        <div class="campo">
+          <label for="producto-nombre">Nombre y dosis</label>
+          <input type="text" id="producto-nombre" placeholder="Ej. Acetaminofén 500 mg" required />
+        </div>
+
+        <div class="fila-campos">
+          <div class="campo">
+            <label for="producto-categoria">Categoría</label>
+            <input type="text" id="producto-categoria" list="lista-categorias" placeholder="Ej. Dolor y fiebre" />
+            <datalist id="lista-categorias"></datalist>
+          </div>
+          <div class="campo">
+            <label for="producto-unidad">Se cuenta en</label>
+            <select id="producto-unidad"></select>
+          </div>
+        </div>
+
+        <p class="form-seccion">¿Cómo se vende? Llena solo lo que aplique</p>
+
+        <div class="presentacion-fila">
+          <div class="presentacion-fila__nombre" id="etiqueta-fila-unidad">Tableta suelta</div>
+          <div class="campo campo--compacto">
+            <label for="producto-precio-unidad">Precio (Q)</label>
+            <input type="number" id="producto-precio-unidad" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
+          </div>
+        </div>
+
+        <div class="presentacion-fila">
+          <div class="presentacion-fila__nombre">Blíster</div>
+          <div class="campo campo--compacto">
+            <label for="producto-unidades-blister" id="etiqueta-unidades-blister">Tabletas por blíster</label>
+            <input type="number" id="producto-unidades-blister" min="2" step="1" inputmode="numeric" placeholder="Ej. 10" />
+          </div>
+          <div class="campo campo--compacto">
+            <label for="producto-precio-blister">Precio (Q)</label>
+            <input type="number" id="producto-precio-blister" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
+          </div>
+        </div>
+
+        <div class="presentacion-fila">
+          <div class="presentacion-fila__nombre">Caja</div>
+          <div class="campo campo--compacto">
+            <label for="producto-unidades-caja" id="etiqueta-unidades-caja">Tabletas por caja</label>
+            <input type="number" id="producto-unidades-caja" min="2" step="1" inputmode="numeric" placeholder="Ej. 100" />
+          </div>
+          <div class="campo campo--compacto">
+            <label for="producto-precio-caja">Precio (Q)</label>
+            <input type="number" id="producto-precio-caja" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
+          </div>
+        </div>
+
+        <p class="form-seccion">Lo que te cuesta (para saber cuánto ganas)</p>
+        <div class="fila-campos">
+          <div class="campo campo--compacto">
+            <label for="producto-costo-caja">Costo de la caja (Q)</label>
+            <input type="number" id="producto-costo-caja" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
+          </div>
+          <div class="campo campo--compacto">
+            <label for="producto-costo-unidad" id="etiqueta-costo-unidad">Costo por tableta (Q)</label>
+            <input type="number" id="producto-costo-unidad" min="0" step="0.0001" inputmode="decimal" placeholder="0.00" />
+          </div>
+        </div>
+        <small class="venta-cliente-telefono" id="ayuda-costo">Si llenas el costo de la caja, el costo por unidad se calcula solo.</small>
+
+        <p class="form-seccion">Existencias y alertas</p>
+        <div class="fila-campos">
+          <div class="campo campo--compacto">
+            <label for="producto-minimo" id="etiqueta-minimo">Avisar si quedan menos de (tabletas)</label>
+            <input type="number" id="producto-minimo" min="0" step="1" inputmode="numeric" placeholder="Ej. 20" />
+          </div>
+          <div class="campo campo--compacto">
+            <label for="producto-vence">Fecha de vencimiento</label>
+            <input type="date" id="producto-vence" />
+          </div>
+        </div>
+        <small class="venta-cliente-telefono oculto" id="ayuda-stock-nuevo">Al guardar, registra cuántas hay con "Entrada" en la lista.</small>
+
+        <div class="modal-acciones">
+          <button type="button" class="boton boton-secundario" id="boton-cancelar-modal">Cancelar</button>
+          <button type="submit" class="boton boton-primario">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de existencias: entrada, conteo y baja -->
+  <div class="fondo-modal oculto" id="fondo-stock">
+    <div class="tarjeta-modal tarjeta-modal--ancha">
+      <button type="button" class="boton-cerrar-modal-x" id="boton-cerrar-stock-x">✕</button>
+      <h3 id="stock-titulo">Existencias</h3>
+      <p class="venta-cliente-telefono" id="stock-actual"></p>
+
+      <div class="venta-categorias" id="stock-modos">
+        <button type="button" class="chip-categoria activo" data-modo="entrada">➕ Entrada (llegó mercadería)</button>
+        <button type="button" class="chip-categoria" data-modo="conteo">📋 Contar estante</button>
+        <button type="button" class="chip-categoria" data-modo="baja">➖ Baja (dañado o vencido)</button>
+      </div>
+
+      <p class="form-seccion" id="stock-instruccion"></p>
+
+      <div class="fila-campos" id="stock-campos"></div>
+
+      <div class="campo campo--compacto" id="stock-campo-vence">
+        <label for="stock-vence">Fecha de vencimiento (opcional)</label>
+        <input type="date" id="stock-vence" />
+      </div>
+      <div class="campo campo--compacto">
+        <label for="stock-nota">Nota (opcional)</label>
+        <input type="text" id="stock-nota" placeholder="Ej. Factura 1234 o se rompió el frasco" />
+      </div>
+
+      <div class="stock-resultado" id="stock-resultado"></div>
+      <div class="mensaje-error" id="stock-error"></div>
+
+      <div class="modal-acciones">
+        <button type="button" class="boton boton-secundario" id="boton-cancelar-stock">Cancelar</button>
+        <button type="button" class="boton boton-primario" id="boton-guardar-stock">Guardar</button>
+      </div>
+
+      <div class="stock-historial" id="stock-historial"></div>
+    </div>
+  </div>
+
+  <script src="../js/sha256.js"></script>
+  <script src="../js/db.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/farmacia-util.js"></script>
+  <script src="../js/inventario.js"></script>
+  <script src="../js/registrar-sw.js"></script>
+</body>
+</html>
