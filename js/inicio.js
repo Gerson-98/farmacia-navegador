@@ -16,16 +16,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('boton-inicio-reportes').classList.remove('oculto');
     document.getElementById('boton-inicio-respaldo').classList.remove('oculto');
     document.getElementById('boton-inicio-usuarios').classList.remove('oculto');
-    Auth.hayPinsConfigurados()
-      .then((hay) => {
-        if (!hay) document.getElementById('aviso-codigos').classList.remove('oculto');
-      })
-      .catch(() => {});
   }
 
   document.getElementById('boton-salir').addEventListener('click', () => {
-    Auth.logout();
-    window.location.href = '../index.html';
+    // Sin cierre de sesión: el botón del perfil lleva a elegir quién atiende.
+    window.location.href = '../index.html?perfil=1';
   });
 
   const esAdminInicio = Auth.esAdministrador(sesion);

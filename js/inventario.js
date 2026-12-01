@@ -11,8 +11,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('nombre-usuario-activo').textContent = sesion.nombre;
   Auth.aplicarPermisosNav(sesion);
   document.getElementById('boton-salir').addEventListener('click', () => {
-    Auth.logout();
-    window.location.href = '../index.html';
+    // Sin cierre de sesión: el botón del perfil lleva a elegir quién atiende.
+    window.location.href = '../index.html?perfil=1';
   });
 
   const U = FarmaciaUtil;
@@ -32,6 +32,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const campos = {
     id: document.getElementById('producto-id'),
     nombre: document.getElementById('producto-nombre'),
+    principio: document.getElementById('producto-principio'),
+    laboratorio: document.getElementById('producto-laboratorio'),
+    codigo: document.getElementById('producto-codigo'),
     categoria: document.getElementById('producto-categoria'),
     unidad: document.getElementById('producto-unidad'),
     precioUnidad: document.getElementById('producto-precio-unidad'),
@@ -70,6 +73,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   function llenarCategorias() {
     const set = new Set();
     todosLosProductos.forEach((p) => p.categoria && set.add(p.categoria));
+    const labs = new Set();
+    todosLosProductos.forEach((p) => p.laboratorio && labs.add(p.laboratorio));
+    const dlLabs = document.getElementById('lista-laboratorios');
+    dlLabs.innerHTML = '';
+    Array.from(labs).sort().forEach((l) => {
+      const opt = document.createElement('option');
+      opt.value = l;
+      dlLabs.appendChild(opt);
+    });
     const dl = document.getElementById('lista-categorias');
     dl.innerHTML = '';
     Array.from(set).sort().forEach((c) => {
@@ -127,7 +139,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   function renderizarLista() {
     const busqueda = U.normalizarTexto(buscadorEl.value.trim());
     const visibles = todosLosProductos.filter(
-      (p) => pasaFiltro(p) && (!busqueda || U.normalizarTexto(p.nombre + ' ' + (p.categoria || '')).includes(busqueda))
+      (p) => pasaFiltro(p) && (!busqueda || busqueda.split(/\s+/).every((w) => U.normalizarTexto([p.nombre, p.categoria, p.principioActivo, p.laboratorio, p.codigo].filter(Boolean).join(' ')).includes(w)))
     );
 
     listaEl.innerHTML = '';
@@ -144,10 +156,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       const tarjeta = document.createElement('div');
       tarjeta.className = 'tarjeta-producto inv-tarjeta';
       const venc = U.textoVencimiento(p);
+      const meta = [p.principioActivo, p.laboratorio, p.codigo].filter(Boolean).map(U.escaparHtml).join(' · ');
       tarjeta.innerHTML = `
+        ${p.foto ? `<img class="inv-foto" src="../${U.escaparHtml(p.foto)}" alt="" loading="lazy" decoding="async" />` : '<span class="inv-foto inv-foto--vacia" aria-hidden="true">💊</span>'}
         <div class="tarjeta-producto__info">
           <p class="tarjeta-producto__nombre">${U.escaparHtml(p.nombre)}</p>
           ${p.categoria ? `<span class="tarjeta-producto__categoria">${U.escaparHtml(p.categoria)}</span>` : ''}
+          ${meta ? `<span class="inv-meta">${meta}</span>` : ''}
           <div class="inv-existencias">
             <strong>${U.escaparHtml(U.describirStock(p.stockUnidades, p))}</strong>
             ${(p.unidadesPorBlister > 1 || p.unidadesPorCaja > 1) && p.stockUnidades > 0
@@ -216,6 +231,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       tituloModal.textContent = 'Editar producto';
       campos.id.value = p.id;
       campos.nombre.value = p.nombre;
+      campos.principio.value = p.principioActivo || '';
+      campos.laboratorio.value = p.laboratorio || '';
+      campos.codigo.value = p.codigo || '';
       campos.categoria.value = p.categoria || '';
       campos.unidad.value = p.unidad || 'Tableta';
       campos.precioUnidad.value = p.precioUnidad || '';
@@ -251,6 +269,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const nombre = campos.nombre.value.trim();
     const datos = {
       nombre,
+      principioActivo: campos.principio.value.trim(),
+      laboratorio: campos.laboratorio.value.trim(),
+      codigo: campos.codigo.value.trim(),
       categoria: campos.categoria.value.trim(),
       unidad: campos.unidad.value || 'Tableta',
       precioUnidad: num(campos.precioUnidad),

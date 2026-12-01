@@ -6,7 +6,7 @@
   <title>Caja - Farmacia</title>
 
   <link rel="manifest" href="../manifest.json" />
-  <meta name="theme-color" content="#0f8a76" />
+  <meta name="theme-color" content="#0f766e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Farmacia" />
@@ -16,27 +16,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <header class="app-header">
-      <div class="app-header__izquierda">
-        <img src="../icons/logo.png" alt="Farmacia" class="logo-imagen--header" />
-        <h1 class="app-header__titulo">Farmacia</h1>
-      </div>
-
-      <nav class="app-nav">
-        <a href="inicio.html">🏠 Inicio</a>
-        <a href="venta.html">🛒 Vender</a>
-        <a href="caja.html" class="activo">💵 Caja</a>
-        <a href="inventario.html">📦 Inventario</a>
-        <a href="reportes.html" id="nav-reportes">📊 Reportes</a>
-        <a href="respaldo.html" id="nav-respaldo">☁️ Respaldo</a>
-        <a href="usuarios.html" id="nav-usuarios">⚙️ Usuarios</a>
-      </nav>
-
-      <div class="app-header__derecha">
-        <span class="app-header__usuario" id="nombre-usuario-activo"></span>
-        <button class="boton-salir" id="boton-salir">Salir</button>
-      </div>
-    </header>
+    <header class="app-header" id="app-header"></header>
 
     <main class="app-main">
       <div class="app-main__header">
@@ -280,6 +260,7 @@
   <script src="../js/sha256.js"></script>
   <script src="../js/db.js"></script>
   <script src="../js/auth.js"></script>
+  <script src="../js/shell.js"></script>
   <script src="../js/pin.js"></script>
   <script src="../js/impresora-ble.js"></script>
   <script src="../js/caja.js"></script>

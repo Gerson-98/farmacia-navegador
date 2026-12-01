@@ -11,8 +11,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('nombre-usuario-activo').textContent = sesion.nombre;
   Auth.aplicarPermisosNav(sesion);
   document.getElementById('boton-salir').addEventListener('click', () => {
-    Auth.logout();
-    window.location.href = '../index.html';
+    // Sin cierre de sesión: el botón del perfil lleva a elegir quién atiende.
+    window.location.href = '../index.html?perfil=1';
   });
 
   const U = FarmaciaUtil;
@@ -113,6 +113,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     productos = todos.filter((p) => p.activo !== false);
     productos.sort((a, b) => a.nombre.localeCompare(b.nombre));
     renderizarCategorias();
+    renderizarAlertas();
     renderizarGrilla();
   }
 
@@ -138,54 +139,172 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  buscadorVentaEl.addEventListener('input', () => renderizarGrilla());
+  // ---------- Buscador, alertas y lista ----------
+
+  const buscadorLimpiarEl = document.getElementById('buscador-limpiar');
+  const alertasEl = document.getElementById('venta-alertas');
+  // Filtro activo desde las alertas: null | 'vencidos' | 'porVencer' | 'bajos' | 'agotados'
+  let filtroAlerta = null;
+
+  buscadorVentaEl.addEventListener('input', () => {
+    buscadorLimpiarEl.classList.toggle('oculto', !buscadorVentaEl.value);
+    renderizarGrilla();
+  });
+  buscadorLimpiarEl.addEventListener('click', () => {
+    buscadorVentaEl.value = '';
+    buscadorLimpiarEl.classList.add('oculto');
+    renderizarGrilla();
+    buscadorVentaEl.focus();
+  });
+  // Enter (o un lector de código de barras, que escribe el código y manda Enter):
+  // si el código coincide exacto o queda un solo resultado, se agrega directo.
+  buscadorVentaEl.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const texto = buscadorVentaEl.value.trim();
+    if (!texto) return;
+    const porCodigo = productos.find((p) => p.codigo && p.codigo === texto);
+    const visibles = filtrarVisibles();
+    const elegido = porCodigo || (visibles.length === 1 ? visibles[0] : null);
+    if (elegido) {
+      tocarProducto(elegido);
+      buscadorVentaEl.value = '';
+      buscadorLimpiarEl.classList.add('oculto');
+      renderizarGrilla();
+    }
+  });
+
+  function textoBusqueda(p) {
+    return U.normalizarTexto([p.nombre, p.principioActivo, p.laboratorio, p.codigo, p.categoria].filter(Boolean).join(' '));
+  }
+
+  function pasaAlerta(p) {
+    switch (filtroAlerta) {
+      case 'vencidos': return U.estadoVencimiento(p) === 'vencido' && (p.stockUnidades || 0) > 0;
+      case 'porVencer': return U.estadoVencimiento(p) === 'porVencer' && (p.stockUnidades || 0) > 0;
+      case 'bajos': return U.estadoStock(p) === 'bajo';
+      case 'agotados': return U.estadoStock(p) === 'agotado';
+      default: return true;
+    }
+  }
+
+  function filtrarVisibles() {
+    const busqueda = U.normalizarTexto(buscadorVentaEl.value.trim());
+    const palabras = busqueda.split(/\s+/).filter(Boolean);
+    return productos.filter((p) => {
+      if (categoriaActiva !== 'Todos' && (p.categoria || '').trim() !== categoriaActiva) return false;
+      if (!pasaAlerta(p)) return false;
+      if (!palabras.length) return true;
+      const t = textoBusqueda(p);
+      return palabras.every((w) => t.includes(w));
+    });
+  }
+
+  async function renderizarAlertas() {
+    const conStock = (p) => (p.stockUnidades || 0) > 0;
+    const grupos = [
+      { k: 'vencidos', clase: 'rojo', n: productos.filter((p) => U.estadoVencimiento(p) === 'vencido' && conStock(p)).length, uno: 'vencido', varios: 'vencidos' },
+      { k: 'porVencer', clase: 'naranja', n: productos.filter((p) => U.estadoVencimiento(p) === 'porVencer' && conStock(p)).length, uno: 'por vencer', varios: 'por vencer' },
+      { k: 'bajos', clase: 'naranja', n: productos.filter((p) => U.estadoStock(p) === 'bajo').length, uno: 'por agotarse', varios: 'por agotarse' },
+      { k: 'agotados', clase: 'rojo', n: productos.filter((p) => U.estadoStock(p) === 'agotado').length, uno: 'agotado', varios: 'agotados' },
+    ].filter((g) => g.n > 0);
+
+    let ventasHoyHtml = '';
+    if (Auth.esAdministrador(sesion)) {
+      try {
+        const inicioHoy = new Date();
+        inicioHoy.setHours(0, 0, 0, 0);
+        const ventas = (await DB.obtenerTodos(DB.STORES.VENTAS)).filter((v) => !v.cancelada && v.fecha >= inicioHoy.getTime());
+        const total = ventas.reduce((a, v) => a + (v.total || 0), 0);
+        ventasHoyHtml = `<a href="reportes.html" class="venta-hoy"><small>Vendido hoy</small><strong>${formatearMoneda(total)}</strong><small>${ventas.length} venta${ventas.length === 1 ? '' : 's'}</small></a>`;
+      } catch (err) { /* sin resumen */ }
+    }
+
+    alertasEl.innerHTML = `
+      <div class="venta-alertas__chips">
+        ${grupos.length ? '<span class="venta-alertas__titulo">Atención</span>' : '<span class="venta-alertas__titulo venta-alertas__titulo--ok">Inventario en orden</span>'}
+        ${grupos.map((g) => `
+          <button type="button" class="alerta-chip alerta-chip--${g.clase}${filtroAlerta === g.k ? ' activo' : ''}" data-alerta="${g.k}" aria-pressed="${filtroAlerta === g.k}">
+            <strong>${g.n}</strong> ${g.n === 1 ? g.uno : g.varios}
+          </button>`).join('')}
+      </div>
+      ${ventasHoyHtml}
+    `;
+    alertasEl.querySelectorAll('[data-alerta]').forEach((b) => {
+      b.addEventListener('click', () => {
+        filtroAlerta = filtroAlerta === b.dataset.alerta ? null : b.dataset.alerta;
+        renderizarAlertas();
+        renderizarGrilla();
+      });
+    });
+  }
+
+  function fotoHtml(p, clase) {
+    return p.foto
+      ? `<img class="${clase}" src="../${escaparHtml(p.foto)}" alt="" loading="lazy" decoding="async" />`
+      : `<span class="${clase} ${clase}--vacia" aria-hidden="true">💊</span>`;
+  }
+
+  function columnaVence(p) {
+    const estado = U.estadoVencimiento(p);
+    if (estado === 'sinFecha') return '<span class="vence-texto vence-texto--suave">No vence</span>';
+    const dias = U.diasParaVencer(p);
+    const fecha = new Date(p.vence + 'T00:00:00').toLocaleDateString('es-GT', { month: 'short', year: 'numeric' });
+    if (estado === 'vencido') return `<span class="insignia insignia--rojo">Vencido</span><small>${escaparHtml(fecha)}</small>`;
+    if (estado === 'porVencer') return `<span class="insignia insignia--naranja">En ${dias} día${dias === 1 ? '' : 's'}</span><small>${escaparHtml(fecha)}</small>`;
+    return `<span class="vence-texto">${escaparHtml(fecha)}</span>`;
+  }
+
+  function columnaStock(p) {
+    const disp = Math.max(0, disponible(p));
+    const st = U.estadoStock(p);
+    if (st === 'agotado') return '<span class="insignia insignia--rojo">Agotado</span>';
+    const punto = st === 'bajo' ? 'naranja' : 'verde';
+    return `
+      <span class="stock-linea"><span class="punto punto--${punto}"></span><strong>${escaparHtml(U.describirStock(disp, p))}</strong></span>
+      ${st === 'bajo' ? '<small class="texto-naranja">Quedan pocas</small>' : (p.unidadesPorBlister > 1 || p.unidadesPorCaja > 1) ? `<small>${escaparHtml(U.textoTotalUnidades(disp, p))}</small>` : ''}
+    `;
+  }
 
   function renderizarGrilla() {
-    const porCategoria =
-      categoriaActiva === 'Todos'
-        ? productos
-        : productos.filter((p) => (p.categoria || '').trim() === categoriaActiva);
-
-    const busqueda = U.normalizarTexto(buscadorVentaEl.value.trim());
-    const visibles = busqueda
-      ? porCategoria.filter((p) => U.normalizarTexto(p.nombre).includes(busqueda))
-      : porCategoria;
-
+    const visibles = filtrarVisibles();
     grillaEl.innerHTML = '';
 
     if (visibles.length === 0) {
       estadoVacioProductosEl.classList.remove('oculto');
       estadoVacioTextoEl.textContent = productos.length === 0
         ? 'No hay productos en el inventario.'
-        : 'No hay medicamentos que coincidan.';
+        : 'Ningún producto coincide con la búsqueda.';
       return;
     }
     estadoVacioProductosEl.classList.add('oculto');
 
+    const fragmento = document.createDocumentFragment();
     visibles.forEach((producto) => {
       const pres = U.presentaciones(producto);
-      const noVendible = !!motivoNoVendible(producto);
-      const tarjeta = document.createElement('button');
-      tarjeta.type = 'button';
-      tarjeta.className = 'tarjeta-venta-producto tarjeta-venta-farmacia' + (noVendible ? ' tarjeta-venta-farmacia--bloqueada' : '');
+      const motivo = motivoNoVendible(producto);
+      const fila = document.createElement('div');
+      fila.className = 'fila-venta' + (motivo ? ' fila-venta--bloqueada' : '');
+      fila.setAttribute('role', 'listitem');
 
-      const disp = disponible(producto);
-      let etiqueta = '';
-      if (U.estadoVencimiento(producto) === 'vencido') etiqueta = '<span class="etiqueta-stock etiqueta-stock--agotado">Vencido</span>';
-      else if ((producto.stockUnidades || 0) <= 0) etiqueta = '<span class="etiqueta-stock etiqueta-stock--agotado">Agotado</span>';
-      else if (U.estadoStock(producto) === 'bajo') etiqueta = '<span class="etiqueta-stock etiqueta-stock--bajo">Quedan pocas</span>';
-      else if (U.estadoVencimiento(producto) === 'porVencer') etiqueta = '<span class="etiqueta-stock etiqueta-stock--bajo">Por vencer</span>';
-
-      const precios = pres.map((p) => `<span>${escaparHtml(p.nombre)} ${formatearMoneda(p.precio)}</span>`).join('');
-      tarjeta.innerHTML = `
-        <span class="tarjeta-venta-producto__nombre">${escaparHtml(producto.nombre)}</span>
-        <span class="tarjeta-venta-farmacia__precios">${precios}</span>
-        <span class="tarjeta-venta-farmacia__stock">${noVendible ? '' : 'Hay: ' + escaparHtml(U.describirStock(Math.max(0, disp), producto))}</span>
-        ${etiqueta}
+      const precios = pres.map((p) => `<span class="precio-chip">${escaparHtml(p.nombre)}${p.factor > 1 ? ` <em>×${p.factor}</em>` : ''} <b>${formatearMoneda(p.precio)}</b></span>`).join('');
+      const meta = [producto.laboratorio, producto.codigo].filter(Boolean).map(escaparHtml).join(' · ');
+      fila.innerHTML = `
+        ${fotoHtml(producto, 'fila-venta__foto')}
+        <div class="fila-venta__info">
+          <span class="fila-venta__nombre">${escaparHtml(producto.nombre)}</span>
+          ${producto.principioActivo ? `<span class="fila-venta__pa">${escaparHtml(producto.principioActivo)}</span>` : ''}
+          ${meta ? `<span class="fila-venta__meta">${meta}</span>` : ''}
+          <span class="fila-venta__precios">${precios}</span>
+        </div>
+        <div class="fila-venta__stock">${columnaStock(producto)}</div>
+        <div class="fila-venta__vence">${columnaVence(producto)}</div>
+        <button type="button" class="fila-venta__agregar" aria-label="Agregar ${escaparHtml(producto.nombre)}" ${motivo ? 'disabled' : ''}>+</button>
       `;
-      tarjeta.addEventListener('click', () => tocarProducto(producto));
-      grillaEl.appendChild(tarjeta);
+      fila.addEventListener('click', () => tocarProducto(producto));
+      fragmento.appendChild(fila);
     });
+    grillaEl.appendChild(fragmento);
   }
 
   // ---------- Elegir presentación ----------
@@ -221,6 +340,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function abrirPresentaciones(producto, pres) {
     presentacionTituloEl.textContent = producto.nombre;
+    const fotoModalEl = document.getElementById('presentacion-foto');
+    if (producto.foto) {
+      fotoModalEl.src = '../' + producto.foto;
+      fotoModalEl.classList.remove('oculto');
+    } else {
+      fotoModalEl.classList.add('oculto');
+    }
+    document.getElementById('presentacion-pa').textContent = [producto.principioActivo, producto.laboratorio].filter(Boolean).join(' · ');
     presentacionInfoEl.textContent = `Hay: ${U.describirStock(disponible(producto), producto)}`;
     presentacionErrorEl.classList.remove('visible');
     presentacionOpcionesEl.innerHTML = '';
@@ -388,9 +515,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     carritoTotalMontoEl.textContent = formatearMoneda(calcularTotal());
+    const piezas = carrito.reduce((a, l) => a + l.cantidad, 0);
+    document.getElementById('carrito-total-mini').textContent = formatearMoneda(calcularTotal());
+    document.getElementById('carrito-conteo').textContent = carrito.length
+      ? `${carrito.length} producto${carrito.length === 1 ? '' : 's'} · ${piezas} pza${piezas === 1 ? '' : 's'}`
+      : 'vacío';
     if (metodoPago === 'efectivo') actualizarVuelto();
     ocultarError();
   }
+
+  // En tablet vertical el ticket es una hoja que se abre desde abajo.
+  const carritoPanelEl = document.getElementById('venta-carrito');
+  const carritoToggleEl = document.getElementById('carrito-toggle');
+  carritoToggleEl.addEventListener('click', () => {
+    const abierto = carritoPanelEl.classList.toggle('abierto');
+    carritoToggleEl.setAttribute('aria-expanded', String(abierto));
+  });
 
   // ---------- Método de pago ----------
 
@@ -561,20 +701,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     // doble toque no registre la venta dos veces.
     botonConfirmarEl.disabled = true;
 
-    // Sin códigos de vendedor creados no se puede vender: sin ellos no se
-    // sabría quién hizo cada venta (Pin.pedir dejaría pasar con la sesión).
-    let hayCodigos = false;
-    try {
-      hayCodigos = await Auth.hayPinsConfigurados();
-    } catch (err) {
-      hayCodigos = false;
-    }
-    if (!hayCodigos) {
-      window.alert('No hay códigos de vendedor creados. Crea al menos uno en Usuarios para poder vender.');
-      botonConfirmarEl.disabled = false;
-      return;
-    }
-
     const vendedor = await Pin.pedir('Confirmar venta');
     if (!vendedor) {
       botonConfirmarEl.disabled = false;
@@ -698,7 +824,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     reciboContenidoEl.innerHTML = `
-      <h3 class="recibo-titulo">Farmacia</h3>
+      <h3 class="recibo-titulo">Farmacia San Rafael</h3>
       ${venta.direccionNegocio ? `<p class="recibo-meta">${escaparHtml(venta.direccionNegocio)}</p>` : ''}
       ${venta.telefonoNegocio ? `<p class="recibo-meta">Tel: ${escaparHtml(venta.telefonoNegocio)}</p>` : ''}
       <p class="recibo-meta">${fechaTexto}</p>
@@ -750,7 +876,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     ctx.font = 'bold 20px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Farmacia', ancho / 2, y);
+    ctx.fillText('Farmacia San Rafael', ancho / 2, y);
     y += 30;
 
     ctx.font = '13px sans-serif';

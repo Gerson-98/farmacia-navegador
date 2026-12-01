@@ -6,7 +6,7 @@
   <title>Inventario - Farmacia</title>
 
   <link rel="manifest" href="../manifest.json" />
-  <meta name="theme-color" content="#0f8a76" />
+  <meta name="theme-color" content="#0f766e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Farmacia" />
@@ -16,27 +16,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <header class="app-header">
-      <div class="app-header__izquierda">
-        <img src="../icons/logo.png" alt="Farmacia" class="logo-imagen--header" />
-        <h1 class="app-header__titulo">Farmacia</h1>
-      </div>
-
-      <nav class="app-nav">
-        <a href="inicio.html">🏠 Inicio</a>
-        <a href="venta.html">🛒 Vender</a>
-        <a href="caja.html">💵 Caja</a>
-        <a href="inventario.html" class="activo">📦 Inventario</a>
-        <a href="reportes.html" id="nav-reportes">📊 Reportes</a>
-        <a href="respaldo.html" id="nav-respaldo">☁️ Respaldo</a>
-        <a href="usuarios.html" id="nav-usuarios">⚙️ Usuarios</a>
-      </nav>
-
-      <div class="app-header__derecha">
-        <span class="app-header__usuario" id="nombre-usuario-activo"></span>
-        <button class="boton-salir" id="boton-salir">Salir</button>
-      </div>
-    </header>
+    <header class="app-header" id="app-header"></header>
 
     <main class="app-main">
       <div class="app-main__header">
@@ -65,12 +45,10 @@
         </div>
       </div>
 
-      <input
-        type="search"
-        id="buscador-productos"
-        class="buscador-productos"
-        placeholder="Buscar medicamento por nombre..."
-      />
+      <div class="buscador-grande buscador-grande--compacto">
+        <svg class="buscador-grande__icono" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input type="search" id="buscador-productos" placeholder="Buscar por nombre, principio activo, laboratorio o código" autocomplete="off" aria-label="Buscar en el inventario" />
+      </div>
 
       <div class="venta-categorias" id="inv-filtros">
         <button type="button" class="chip-categoria activo" data-filtro="todos">Todos</button>
@@ -101,6 +79,23 @@
         <div class="campo">
           <label for="producto-nombre">Nombre y dosis</label>
           <input type="text" id="producto-nombre" placeholder="Ej. Acetaminofén 500 mg" required />
+        </div>
+
+        <div class="fila-campos">
+          <div class="campo">
+            <label for="producto-principio">Principio activo</label>
+            <input type="text" id="producto-principio" placeholder="Ej. Acetaminofén (paracetamol)" />
+          </div>
+          <div class="campo">
+            <label for="producto-laboratorio">Laboratorio</label>
+            <input type="text" id="producto-laboratorio" list="lista-laboratorios" placeholder="Ej. Laboratorios Quetzal" />
+            <datalist id="lista-laboratorios"></datalist>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="producto-codigo">Código de barras (opcional)</label>
+          <input type="text" id="producto-codigo" inputmode="numeric" placeholder="Escanéalo o escríbelo" autocomplete="off" />
         </div>
 
         <div class="fila-campos">
@@ -224,6 +219,7 @@
   <script src="../js/sha256.js"></script>
   <script src="../js/db.js"></script>
   <script src="../js/auth.js"></script>
+  <script src="../js/shell.js"></script>
   <script src="../js/farmacia-util.js"></script>
   <script src="../js/inventario.js"></script>
   <script src="../js/registrar-sw.js"></script>

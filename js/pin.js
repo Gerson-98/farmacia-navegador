@@ -19,18 +19,10 @@ const Pin = (() => {
     // Si ya hay una ventana abierta (ej. doble toque), se comparte la misma.
     if (enCurso) return enCurso;
 
+    // Sin códigos de vendedor: cada acción queda a nombre de quien inició sesión.
     const promesa = (async () => {
-      let hayPins = false;
-      try {
-        hayPins = await Auth.hayPinsConfigurados();
-      } catch (err) {
-        hayPins = false;
-      }
-      if (!hayPins) {
-        const sesion = Auth.obtenerSesion();
-        return sesion ? { id: sesion.id, nombre: sesion.nombre } : null;
-      }
-      return mostrarVentana(titulo);
+      const sesion = Auth.obtenerSesion();
+      return sesion ? { id: sesion.id, nombre: sesion.nombre } : null;
     })();
 
     const liberar = () => { enCurso = null; };

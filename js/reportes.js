@@ -10,8 +10,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   document.getElementById('nombre-usuario-activo').textContent = sesion.nombre;
   document.getElementById('boton-salir').addEventListener('click', () => {
-    Auth.logout();
-    window.location.href = '../index.html';
+    // Sin cierre de sesión: el botón del perfil lleva a elegir quién atiende.
+    window.location.href = '../index.html?perfil=1';
   });
 
   const fondoRecibo = document.getElementById('fondo-recibo');
@@ -763,7 +763,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     reciboContenidoEl.innerHTML = `
-      <h3 class="recibo-titulo">Farmacia</h3>
+      <h3 class="recibo-titulo">Farmacia San Rafael</h3>
       ${venta.direccionNegocio ? `<p class="recibo-meta">${escaparHtml(venta.direccionNegocio)}</p>` : ''}
       ${venta.telefonoNegocio ? `<p class="recibo-meta">Tel: ${escaparHtml(venta.telefonoNegocio)}</p>` : ''}
       <p class="recibo-meta">${fechaTexto}</p>
@@ -811,7 +811,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let y = 20;
     ctx.font = 'bold 20px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Farmacia', ancho / 2, y);
+    ctx.fillText('Farmacia San Rafael', ancho / 2, y);
     y += 30;
 
     ctx.font = '13px sans-serif';

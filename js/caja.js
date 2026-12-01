@@ -10,8 +10,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('nombre-usuario-activo').textContent = sesion.nombre;
   Auth.aplicarPermisosNav(sesion);
   document.getElementById('boton-salir').addEventListener('click', () => {
-    Auth.logout();
-    window.location.href = '../index.html';
+    // Sin cierre de sesión: el botón del perfil lleva a elegir quién atiende.
+    window.location.href = '../index.html?perfil=1';
   });
 
   // El cajero no ve montos, totales, listado de ventas, historial de cierres

@@ -16,13 +16,15 @@ guarda los datos en el propio dispositivo (IndexedDB), sin servidor.
 - **Respaldo**: descarga y restauración de todos los datos.
 
 ## Para mostrarla a una farmacia
-1. Abre la app y crea la cuenta de administradora.
-2. Menú **Respaldo → Cargar datos de demostración**. Carga ~27 medicamentos con
-   existencias, 15 días de ventas y alertas de ejemplo. El vendedor de prueba usa el código **1234**.
-3. En **Caja**, abre el turno y vende frente al cliente.
+La app abre directo en **Venta**, sin inicio de sesión. La primera vez carga sola
+la farmacia de demostración: 37 productos con foto, 15 días de ventas y la caja de hoy abierta.
+- Buscador grande (nombre, principio activo, laboratorio o código de barras) y alertas de vencimiento y stock bajo.
+- Pestañas: Venta, Inventario, Caja y Reportes (más Respaldo y Usuarios). En tablet vertical pasan abajo.
+- El botón del perfil (arriba a la derecha) permite cambiar entre Administración y Caja.
+- Respaldo → "Cargar datos de demostración" restablece los datos de ejemplo.
+- Créditos de las fotos (Unsplash): `creditos.html`.
 
-> Los precios y existencias de la demostración son inventados. No uses la
-> demostración en una farmacia que ya trabaja con datos reales: reemplaza los datos actuales.
+> Los nombres, laboratorios, precios y existencias de la demostración son inventados.
 
 ## Desarrollo
 App estática (HTML, CSS y JS), sin compilación:

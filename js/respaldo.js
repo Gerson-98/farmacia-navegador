@@ -18,8 +18,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   document.getElementById('nombre-usuario-activo').textContent = sesion.nombre;
   document.getElementById('boton-salir').addEventListener('click', () => {
-    Auth.logout();
-    window.location.href = '../index.html';
+    // Sin cierre de sesión: el botón del perfil lleva a elegir quién atiende.
+    window.location.href = '../index.html?perfil=1';
   });
 
   const resumenRespaldo = document.getElementById('resumen-respaldo');
@@ -43,7 +43,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     botonDemo.disabled = true;
     try {
       const r = await DemoDatos.cargar();
-      mostrarMensaje(mensajeDemo, `Listo: ${r.productos} productos y ${r.ventas} ventas de ejemplo. El vendedor de prueba usa el código 1234.`, false);
+      mostrarMensaje(mensajeDemo, `Listo: ${r.productos} productos y ${r.ventas} ventas de ejemplo.`, false);
       await cargarResumen();
     } catch (err) {
       console.error(err);

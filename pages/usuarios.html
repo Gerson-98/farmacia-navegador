@@ -6,7 +6,7 @@
   <title>Usuarios - Farmacia</title>
 
   <link rel="manifest" href="../manifest.json" />
-  <meta name="theme-color" content="#0f8a76" />
+  <meta name="theme-color" content="#0f766e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Farmacia" />
@@ -16,27 +16,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <header class="app-header">
-      <div class="app-header__izquierda">
-        <img src="../icons/logo.png" alt="Farmacia" class="logo-imagen--header" />
-        <h1 class="app-header__titulo">Farmacia</h1>
-      </div>
-
-      <nav class="app-nav">
-        <a href="inicio.html">🏠 Inicio</a>
-        <a href="venta.html">🛒 Vender</a>
-        <a href="caja.html">💵 Caja</a>
-        <a href="inventario.html">📦 Inventario</a>
-        <a href="reportes.html" id="nav-reportes">📊 Reportes</a>
-        <a href="respaldo.html">☁️ Respaldo</a>
-        <a href="usuarios.html" class="activo">⚙️ Usuarios</a>
-      </nav>
-
-      <div class="app-header__derecha">
-        <span class="app-header__usuario" id="nombre-usuario-activo"></span>
-        <button class="boton-salir" id="boton-salir">Salir</button>
-      </div>
-    </header>
+    <header class="app-header" id="app-header"></header>
 
     <main class="app-main">
       <div class="tarjeta-negocio">
@@ -71,6 +51,7 @@
         <p>Todavía no has agregado usuarios.<br />Toca "Nuevo usuario" para empezar.</p>
       </div>
 
+      <div class="oculto">
       <div class="app-main__header" style="margin-top:32px;">
         <div>
           <h2>🧾 Vendedores</h2>
@@ -86,6 +67,7 @@
       <div id="estado-vacio-vendedores" class="estado-vacio oculto">
         <span class="icono">🧾</span>
         <p>Todavía no has agregado vendedores.<br />Toca "Nuevo vendedor" para empezar.</p>
+      </div>
       </div>
     </main>
   </div>
@@ -172,7 +154,7 @@
           Deja los campos de contraseña en blanco para no cambiarla.
         </p>
 
-        <div class="campo">
+        <div class="campo oculto">
           <label for="usuario-pin">🔑 Código de venta (opcional)</label>
           <input type="text" id="usuario-pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ej. 2222" />
           <p class="nota-password" id="nota-pin" style="margin:6px 0 0;">
@@ -205,6 +187,7 @@
   <script src="../js/sha256.js"></script>
   <script src="../js/db.js"></script>
   <script src="../js/auth.js"></script>
+  <script src="../js/shell.js"></script>
   <script src="../js/usuarios.js"></script>
   <script src="../js/registrar-sw.js"></script>
 </body>

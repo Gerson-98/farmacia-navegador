@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Farmacia - Ventas e Inventario</title>
+  <title>Farmacia San Rafael</title>
 
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0f8a76" />
+  <meta name="theme-color" content="#0f766e" />
 
   <!-- Soporte específico para "Agregar a inicio" en iOS/Safari -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -16,66 +16,39 @@
 
   <link rel="stylesheet" href="css/styles.css" />
 </head>
-<body>
-  <div class="pantalla-login">
-    <div class="tarjeta-login">
-      <div class="tarjeta-login__logo">
-        <img src="icons/logo.png" alt="Farmacia" class="logo-imagen" />
+<body class="pagina-entrada">
+  <main class="entrada">
+    <div class="entrada__marca">
+      <img src="icons/logo.png" alt="" class="entrada__logo" />
+      <div>
+        <h1>Farmacia San Rafael</h1>
+        <p>Ventas, caja e inventario</p>
       </div>
-      <h1 id="titulo-app">Iniciar sesión</h1>
-      <p class="subtitulo" id="subtitulo-app">Farmacia</p>
-
-      <!-- Login normal -->
-      <form id="form-login" class="oculto">
-        <div class="mensaje-error" id="error-login"></div>
-
-        <div class="campo">
-          <label for="login-usuario">Usuario</label>
-          <input type="text" id="login-usuario" autocomplete="username" autocapitalize="none" required />
-        </div>
-
-        <div class="campo">
-          <label for="login-password">Contraseña</label>
-          <input type="password" id="login-password" autocomplete="current-password" required />
-        </div>
-
-        <button type="submit" class="boton boton-primario">Entrar</button>
-      </form>
-
-      <!-- Primer arranque: crear cuenta de dueña -->
-      <form id="form-setup" class="oculto">
-        <div class="mensaje-error" id="error-setup"></div>
-
-        <div class="campo">
-          <label for="setup-nombre">Tu nombre</label>
-          <input type="text" id="setup-nombre" autocomplete="name" required />
-        </div>
-
-        <div class="campo">
-          <label for="setup-usuario">Usuario</label>
-          <input type="text" id="setup-usuario" autocomplete="username" autocapitalize="none" required />
-        </div>
-
-        <div class="campo">
-          <label for="setup-password">Contraseña</label>
-          <input type="password" id="setup-password" autocomplete="new-password" required />
-        </div>
-
-        <div class="campo">
-          <label for="setup-password-confirma">Confirmar contraseña</label>
-          <input type="password" id="setup-password-confirma" autocomplete="new-password" required />
-        </div>
-
-        <button type="submit" class="boton boton-primario">Crear cuenta y entrar</button>
-      </form>
-
-      <p class="pie-login">Todos los datos se guardan solo en este dispositivo</p>
     </div>
-  </div>
+
+    <!-- Mientras se prepara la base de datos (la primera vez carga la demostración) -->
+    <div id="entrada-cargando" class="entrada__cargando">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="entrada-mensaje">Abriendo la farmacia…</span>
+    </div>
+
+    <!-- Cambiar de perfil (se llega desde el botón del perfil dentro de la app) -->
+    <section id="entrada-perfiles" class="entrada__perfiles oculto" aria-labelledby="titulo-perfiles">
+      <h2 id="titulo-perfiles">¿Quién va a atender?</h2>
+      <p class="entrada__ayuda">Cada venta y cada movimiento de caja queda a nombre del perfil elegido.</p>
+      <div id="lista-perfiles" class="lista-perfiles"></div>
+      <a href="pages/venta.html" class="boton boton-secundario boton-ancho-auto">Volver sin cambiar</a>
+      <p class="entrada__pie">Todos los datos se guardan solo en este dispositivo · <a href="creditos.html">Créditos de fotos</a></p>
+    </section>
+
+    <p id="entrada-error" class="mensaje-error"></p>
+  </main>
 
   <script src="js/sha256.js"></script>
   <script src="js/db.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/farmacia-util.js"></script>
+  <script src="js/demo-datos.js"></script>
   <script src="js/app.js"></script>
   <script src="js/registrar-sw.js"></script>
 </body>

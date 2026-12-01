@@ -6,7 +6,7 @@
   <title>Vender - Farmacia</title>
 
   <link rel="manifest" href="../manifest.json" />
-  <meta name="theme-color" content="#0f8a76" />
+  <meta name="theme-color" content="#0f766e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Farmacia" />
@@ -16,27 +16,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <header class="app-header">
-      <div class="app-header__izquierda">
-        <img src="../icons/logo.png" alt="Farmacia" class="logo-imagen--header" />
-        <h1 class="app-header__titulo">Farmacia</h1>
-      </div>
-
-      <nav class="app-nav">
-        <a href="inicio.html">🏠 Inicio</a>
-        <a href="venta.html" class="activo">🛒 Vender</a>
-        <a href="caja.html">💵 Caja</a>
-        <a href="inventario.html">📦 Inventario</a>
-        <a href="reportes.html" id="nav-reportes">📊 Reportes</a>
-        <a href="respaldo.html" id="nav-respaldo">☁️ Respaldo</a>
-        <a href="usuarios.html" id="nav-usuarios">⚙️ Usuarios</a>
-      </nav>
-
-      <div class="app-header__derecha">
-        <span class="app-header__usuario" id="nombre-usuario-activo"></span>
-        <button class="boton-salir" id="boton-salir">Salir</button>
-      </div>
-    </header>
+    <header class="app-header" id="app-header"></header>
 
     <main class="app-main app-main--venta">
 
@@ -50,16 +30,27 @@
       <div class="venta-layout" id="venta-layout">
 
         <section class="venta-productos">
-          <input
-            type="search"
-            id="buscador-venta"
-            class="buscador-productos"
-            placeholder="Buscar medicamento..."
-          />
+          <div class="buscador-grande">
+            <svg class="buscador-grande__icono" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <input
+              type="search"
+              id="buscador-venta"
+              placeholder="Buscar por nombre, principio activo o código de barras"
+              autocomplete="off"
+              enterkeyhint="search"
+              aria-label="Buscar producto"
+            />
+            <button type="button" id="buscador-limpiar" class="buscador-grande__limpiar oculto" aria-label="Borrar la búsqueda">✕</button>
+          </div>
 
-          <div class="venta-categorias" id="venta-categorias"></div>
+          <div class="venta-alertas" id="venta-alertas"></div>
 
-          <div id="venta-grilla" class="venta-grilla venta-grilla--farmacia"></div>
+          <div class="venta-categorias venta-categorias--scroll" id="venta-categorias"></div>
+
+          <div class="lista-cabecera" aria-hidden="true">
+            <span></span><span>Producto y precios</span><span>Existencia</span><span>Vencimiento</span><span></span>
+          </div>
+          <div id="venta-grilla" class="lista-venta" role="list"></div>
 
           <div id="venta-estado-vacio" class="estado-vacio oculto">
             <span class="icono">💊</span>
@@ -68,7 +59,13 @@
           </div>
         </section>
 
-        <aside class="venta-carrito">
+        <aside class="venta-carrito" id="venta-carrito">
+          <button type="button" class="carrito-barra" id="carrito-toggle" aria-expanded="false">
+            <span class="carrito-barra__titulo">Ticket <span class="carrito-barra__conteo" id="carrito-conteo">vacío</span></span>
+            <strong class="carrito-barra__total" id="carrito-total-mini">Q 0.00</strong>
+            <span class="carrito-barra__flecha" aria-hidden="true">▲</span>
+          </button>
+          <div class="venta-carrito__cuerpo">
           <h2 class="venta-carrito__titulo">Ticket</h2>
 
           <div id="carrito-lista" class="carrito-lista"></div>
@@ -127,6 +124,7 @@
           <button type="button" class="boton boton-primario" id="boton-confirmar-venta">
             Confirmar venta
           </button>
+          </div>
         </aside>
 
       </div>
@@ -137,7 +135,13 @@
   <div class="fondo-modal oculto" id="fondo-presentacion">
     <div class="tarjeta-modal tarjeta-modal--ancha">
       <button type="button" class="boton-cerrar-modal-x" id="boton-cerrar-presentacion-x">✕</button>
-      <h3 id="presentacion-titulo">Producto</h3>
+      <div class="presentacion-cabecera">
+        <img id="presentacion-foto" class="presentacion-cabecera__foto oculto" alt="" />
+        <div>
+          <h3 id="presentacion-titulo">Producto</h3>
+          <p class="presentacion-cabecera__pa" id="presentacion-pa"></p>
+        </div>
+      </div>
       <p class="venta-cliente-telefono" id="presentacion-info"></p>
       <div id="presentacion-opciones" class="presentacion-opciones"></div>
       <div class="mensaje-error" id="presentacion-error"></div>
@@ -167,6 +171,7 @@
   <script src="../js/sha256.js"></script>
   <script src="../js/db.js"></script>
   <script src="../js/auth.js"></script>
+  <script src="../js/shell.js"></script>
   <script src="../js/pin.js"></script>
   <script src="../js/impresora-ble.js"></script>
   <script src="../js/farmacia-util.js"></script>

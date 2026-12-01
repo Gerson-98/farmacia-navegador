@@ -200,6 +200,20 @@ const Auth = {
     return sesion;
   },
 
+  // Demostración sin pantalla de inicio de sesión: se entra directo con un
+  // perfil (el administrador al abrir la app, o el que se elija en
+  // "Cambiar perfil"). Guarda la misma sesión que guardaría login().
+  entrarComo(usuario) {
+    const sesion = {
+      id: usuario.id,
+      nombre: usuario.nombre,
+      usuario: usuario.usuario || '',
+      rol: usuario.rol,
+    };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(sesion));
+    return sesion;
+  },
+
   logout() {
     localStorage.removeItem(SESSION_KEY);
   },
